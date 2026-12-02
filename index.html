@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#070b14" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="description" content="Tetris open source yang bisa dimainkan langsung di browser. Dibuat dengan HTML, CSS, dan JavaScript murni — tanpa dependensi, tanpa iklan, tanpa tracking." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="TETRIS — Open Source Browser Game" />
+  <meta property="og:description" content="Game Tetris modern dengan SRS, hold, ghost piece, T-spin, dan kontrol sentuh. Gratis, open source, tanpa dependensi." />
+  <meta property="og:image" content="assets/gameplay.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <title>TETRIS — Open Source Browser Game</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="bg" aria-hidden="true">
+    <div class="orb orb-a"></div>
+    <div class="orb orb-b"></div>
+    <div class="orb orb-c"></div>
+    <div class="grid-overlay"></div>
+  </div>
+
+  <noscript>
+    <p class="noscript">Aktifkan JavaScript untuk memainkan TETRIS.</p>
+  </noscript>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <svg class="logo-mark" viewBox="0 0 40 40" aria-hidden="true">
+          <rect x="4" y="4" width="14" height="14" rx="3" fill="#22d3ee" />
+          <rect x="22" y="4" width="14" height="14" rx="3" fill="#a855f7" />
+          <rect x="4" y="22" width="14" height="14" rx="3" fill="#f472b6" />
+          <rect x="22" y="22" width="14" height="14" rx="3" fill="#facc15" />
+        </svg>
+        <div class="brand-text">
+          <h1>TETRIS</h1>
+          <p>open source &middot; browser edition</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="soundBtn" class="icon-btn" type="button" aria-label="Matikan suara" title="Suara (M)">
+          <svg class="icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11 5 6 9H3v6h3l5 4V5Z" />
+            <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+            <path d="M18.5 5.5a9 9 0 0 1 0 13" />
+          </svg>
+          <svg class="icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11 5 6 9H3v6h3l5 4V5Z" />
+            <path d="m16 9 5 6" />
+            <path d="m21 9-5 6" />
+          </svg>
+        </button>
+        <button id="pauseBtn" class="icon-btn" type="button" aria-label="Jeda permainan" title="Jeda (P)">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <rect x="6" y="4" width="4" height="16" rx="1.5" />
+            <rect x="14" y="4" width="4" height="16" rx="1.5" />
+          </svg>
+        </button>
+        <button id="restartBtn" class="ghost-btn" type="button" aria-label="Mulai ulang" title="Mulai ulang (R)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7" />
+            <path d="M3 4v5h5" />
+          </svg>
+          <span>Ulangi</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <aside class="side side-left">
+        <section class="card hold-card">
+          <div class="card-head">
+            <h2>Hold</h2>
+            <kbd>C</kbd>
+          </div>
+          <canvas id="holdCanvas" class="mini-canvas hold-canvas" aria-label="Potongan yang disimpan"></canvas>
+        </section>
+
+        <section class="card stats-card">
+          <div class="stat stat-score">
+            <span class="label">Score</span>
+            <span id="score" class="value">0</span>
+          </div>
+          <div class="stat-grid">
+            <div class="stat">
+              <span class="label">Best</span>
+              <span id="best" class="value small">0</span>
+            </div>
+            <div class="stat">
+              <span class="label">Level</span>
+              <span id="level" class="value small">1</span>
+            </div>
+            <div class="stat">
+              <span class="label">Lines</span>
+              <span id="lines" class="value small">0</span>
+            </div>
+          </div>
+          <div class="level-track" aria-hidden="true"><div id="levelBar" class="level-bar"></div></div>
+          <div class="badges">
+            <span id="comboBadge" class="badge">Combo</span>
+            <span id="b2bBadge" class="badge">B2B</span>
+          </div>
+        </section>
+
+        <section class="card help-card">
+          <div class="card-head"><h2>Kontrol</h2></div>
+          <ul class="keys">
+            <li><span>Geser</span><span><kbd>&larr;</kbd><kbd>&rarr;</kbd></span></li>
+            <li><span>Turun</span><span><kbd>&darr;</kbd></span></li>
+            <li><span>Putar</span><span><kbd>&uarr;</kbd><kbd>X</kbd><kbd>Z</kbd></span></li>
+            <li><span>Drop</span><span><kbd>Space</kbd></span></li>
+            <li><span>Hold</span><span><kbd>C</kbd></span></li>
+            <li><span>Jeda</span><span><kbd>P</kbd></span></li>
+          </ul>
+        </section>
+      </aside>
+
+      <section class="board-area">
+        <div class="board-frame">
+          <canvas id="board" width="300" height="600" aria-label="Papan permainan Tetris"></canvas>
+          <div id="overlay" class="overlay" data-kind="ready">
+            <div class="overlay-inner">
+              <p id="ovEyebrow" class="eyebrow">Open source edition</p>
+              <h2 id="ovTitle" class="overlay-title">TETRIS</h2>
+              <p id="ovText" class="overlay-text">Susun baris dan bertahan selama mungkin. Semakin tinggi level, semakin cepat jatuhnya.</p>
+              <button id="ovBtn" class="btn-primary" type="button">Mulai Bermain</button>
+              <p id="ovHint" class="overlay-hint">Enter / tap untuk mulai</p>
+            </div>
+          </div>
+        </div>
+        <div class="board-footer">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="statusText">Siap dimainkan</span>
+          <span class="footer-keys">P jeda &middot; R ulangi</span>
+        </div>
+      </section>
+
+      <aside class="side side-right">
+        <section class="card next-card">
+          <div class="card-head">
+            <h2>Next</h2>
+            <span class="queue-count">5</span>
+          </div>
+          <canvas id="nextCanvas" class="mini-canvas next-canvas" aria-label="Antrean potongan berikutnya"></canvas>
+        </section>
+        <section class="card tip-card">
+          <div class="card-head"><h2>Tips</h2></div>
+          <p id="tipText">Sisakan satu kolom untuk batang I. Tetris empat baris memberi skor paling besar.</p>
+        </section>
+      </aside>
+    </main>
+
+    <div id="touchControls" class="touch-controls" aria-label="Kontrol sentuh">
+      <button class="touch-btn" type="button" data-action="hold" aria-label="Simpan potongan">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg>
+        <span>Hold</span>
+      </button>
+      <button class="touch-btn" type="button" data-action="rotate" aria-label="Putar potongan">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg>
+        <span>Putar</span>
+      </button>
+      <button class="touch-btn accent" type="button" data-action="drop" aria-label="Jatuhkan potongan">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg>
+        <span>Drop</span>
+      </button>
+      <button class="touch-btn" type="button" data-action="left" aria-label="Geser ke kiri">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+        <span>Kiri</span>
+      </button>
+      <button class="touch-btn" type="button" data-action="down" aria-label="Turun perlahan">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v14"/><path d="m6 12 6 6 6-6"/></svg>
+        <span>Bawah</span>
+      </button>
+      <button class="touch-btn" type="button" data-action="right" aria-label="Geser ke kanan">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+        <span>Kanan</span>
+      </button>
+    </div>
+
+    <footer class="footer">
+      <span><a href="LICENSE"><strong>MIT License</strong></a> &middot; dibuat dengan HTML, CSS &amp; JavaScript murni</span>
+      <span>tanpa dependensi &middot; tanpa iklan &middot; tanpa tracking</span>
+    </footer>
+  </div>
+
+  <script src="js/pieces.js" defer></script>
+  <script src="js/audio.js" defer></script>
+  <script src="js/game.js" defer></script>
+</body>
+</html>
